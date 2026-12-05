@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Creative Computing Portfolio · Ishita Bhargava</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --purple-50:#EEEDFE; --purple-100:#CECBF6; --purple-200:#AFA9EC; --purple-400:#7F77DD; --purple-600:#534AB7; --purple-800:#3C3489; --purple-900:#26215C;
+    --blue-50:#E6F1FB; --blue-100:#B5D4F4; --blue-200:#85B7EB; --blue-400:#378ADD; --blue-600:#185FA5; --blue-800:#0C447C;
+    --teal-100:#9FE1CB; --teal-400:#1D9E75; --teal-800:#04342C;
+    --coral-100:#F5C4B3; --coral-400:#D85A30; --coral-800:#4A1B0C;
+    --amber-100:#FAC775; --amber-800:#412402;
+    --ink:#181633; --ink-soft:#4A4670; --ink-mute:#8783A8;
+    --bg:#FBFBFE; --card:#FFFFFF; --line:#E4E1F5;
+    --font-display:'Fraunces', Georgia, serif;
+    --font-body:'Inter', -apple-system, sans-serif;
+    --font-mono:'JetBrains Mono', 'SF Mono', monospace;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:var(--font-body);
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit; text-decoration:none;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 32px;}
+
+  /* cursor */
+  #cursor{
+    position:fixed; width:26px; height:26px; border-radius:50%;
+    background:var(--purple-600); pointer-events:none; z-index:9999;
+    transform:translate(-50%,-50%); opacity:0; transition:opacity .2s, transform .1s;
+    display:flex; align-items:center; justify-content:center; color:#fff; font-size:12px;
+  }
+  .cursor-zone{cursor:none;}
+
+  /* nav */
+  header{
+    position:sticky; top:0; z-index:100; background:rgba(251,251,254,0.85); backdrop-filter:blur(8px);
+    border-bottom:0.5px solid var(--line);
+  }
+  nav{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:20px 32px; max-width:1080px; margin:0 auto;
+  }
+  .logo{font-family:var(--font-display); font-size:20px; font-weight:600; color:var(--ink);}
+  .navlinks{display:flex; gap:32px; font-size:14px; color:var(--ink-soft);}
+  .navlinks a{position:relative; padding:4px 0;}
+  .navlinks a::after{
+    content:''; position:absolute; bottom:0; left:0; width:0; height:1.5px; background:var(--purple-600);
+    transition:width .25s ease;
+  }
+  .navlinks a:hover::after{width:100%;}
+  .navlinks a:hover{color:var(--ink);}
+
+  /* hero */
+  .hero{
+    position:relative; overflow:hidden; padding:56px 32px 48px;
+    background:var(--bg);
+  }
+  #particle-canvas{position:absolute; inset:0; width:100%; height:100%;}
+  .hero-inner{position:relative; z-index:1; max-width:1080px; margin:0 auto;}
+  .hero-flex{display:flex; justify-content:space-between; align-items:center; gap:40px;}
+  .hero-left{flex:1; min-width:0;}
+  .hero-photo{
+    width:230px; height:230px; border-radius:50%; flex-shrink:0;
+    background:var(--purple-50); border:1.5px dashed var(--purple-200);
+    display:flex; align-items:center; justify-content:center;
+    font-size:14px; color:var(--purple-600); text-align:center; line-height:1.3;
+  }
+  .status-line{
+    display:flex; gap:22px; flex-wrap:wrap; font-size:12px; color:var(--blue-600);
+    margin-bottom:40px; font-family:var(--font-mono); letter-spacing:0.01em;
+  }
+  .status-line span{display:flex; align-items:center; gap:7px;}
+  .status-dot{width:6px; height:6px; border-radius:50%; background:var(--teal-400); display:inline-block; animation:pulse-dot 2.4s ease-in-out infinite;}
+  @keyframes pulse-dot{0%,100%{opacity:1;} 50%{opacity:0.35;}}
+  .eyebrow{font-size:13px; letter-spacing:0.08em; color:var(--blue-600); margin-bottom:18px; font-weight:500; text-transform:uppercase; font-family:var(--font-mono);}
+  h1.name{
+    font-family:var(--font-display); font-weight:600; font-size:clamp(48px,7.5vw,82px);
+    line-height:0.96; letter-spacing:-0.02em; color:var(--ink); margin-bottom:28px;
+  }
+  h1.name .accent{color:var(--purple-600); font-style:italic;}
+  .hero-desc{font-size:17.5px; color:var(--ink-soft); max-width:480px; margin-bottom:36px; line-height:1.75;}
+  .hero-actions{display:flex; gap:14px; flex-wrap:wrap;}
+  .btn{
+    display:inline-flex; align-items:center; gap:8px; padding:12px 22px; border-radius:999px;
+    font-size:14px; font-weight:600; border:1.5px solid var(--ink); transition:transform .15s, background .15s, color .15s;
+  }
+  .btn-primary{background:var(--ink); color:#fff;}
+  .btn-primary:hover{background:var(--purple-600); border-color:var(--purple-600); transform:translateY(-2px);}
+  .btn-ghost{background:transparent; color:var(--ink); border-color:var(--line);}
+  .btn-ghost:hover{border-color:var(--ink); transform:translateY(-2px);}
+
+  /* magnetic wrapper */
+  .magnetic{display:inline-block; transition:transform .15s ease-out;}
+
+  /* sections */
+  section{padding:40px 32px;}
+  #about{padding-top:8px;}
+  #experience{padding-top:8px;}
+  #work{padding-bottom:20px;}
+  .section-head{margin-bottom:28px; max-width:640px;}
+  .section-eyebrow{
+    font-size:12px; letter-spacing:0.09em; text-transform:uppercase; color:var(--purple-600);
+    font-weight:500; margin-bottom:12px; font-family:var(--font-mono);
+  }
+  h2{font-family:var(--font-display); font-size:clamp(28px,4vw,40px); font-weight:600; color:var(--ink); letter-spacing:-0.015em;}
+  .section-sub{color:var(--ink-soft); font-size:15.5px; margin-top:12px; line-height:1.7;}
+
+  /* reveal on scroll */
+  .reveal{opacity:0; transform:translateY(24px); transition:opacity .7s ease, transform .7s ease;}
+  .reveal.in{opacity:1; transform:translateY(0);}
+
+  /* about */
+  .about-grid{display:grid; grid-template-columns:1fr 1fr; gap:48px; align-items:start;}
+  .about-text p{color:var(--ink-soft); font-size:15.5px; line-height:1.8; margin-bottom:16px;}
+  .skill-pills{display:flex; flex-wrap:wrap; gap:10px; margin-top:20px;}
+  .pill{
+    padding:7px 14px; border-radius:999px; font-size:12.5px; font-weight:500;
+    background:var(--purple-50); color:var(--purple-800); border:1px solid var(--purple-100);
+  }
+  .pill.blue{background:var(--blue-50); color:var(--blue-800); border-color:var(--blue-100);}
+  .pill.teal{background:#E1F5EE; color:var(--teal-800); border-color:var(--teal-100);}
+
+  .stat-card{
+    background:var(--card); border:0.5px solid var(--line); border-radius:16px; padding:22px 24px; margin-bottom:14px;
+  }
+  .stat-card .num{font-family:var(--font-display); font-size:30px; font-weight:600; color:var(--purple-600);}
+  .stat-card .label{font-size:13px; color:var(--ink-mute); margin-top:2px;}
+
+  /* map section */
+  .map-shell{
+    border-radius:24px; overflow:hidden; border:0.5px solid var(--line);
+    background:#E4E8FA;
+  }
+  .map-hint-bar{
+    display:flex; justify-content:space-between; align-items:center; padding:10px 22px;
+    font-size:12.5px; color:var(--ink-mute); background:var(--card); border-top:0.5px solid var(--line);
+  }
+  #detail-scene{
+    background:var(--card); border-top:0.5px solid var(--line); padding:16px 28px; min-height:76px;
+    display:flex; align-items:center; gap:20px;
+  }
+  #detail-scene.empty{color:var(--ink-mute); font-size:13px; justify-content:center;}
+  .brick-svg{width:72px; height:62px; flex-shrink:0;}
+  .detail-tag{font-size:10.5px; color:var(--purple-600); font-weight:600; margin-bottom:3px; text-transform:uppercase; letter-spacing:0.03em;}
+  .detail-title{font-family:var(--font-display); font-size:16px; font-weight:600; color:var(--ink); margin-bottom:3px;}
+  .detail-desc{font-size:12.5px; color:var(--ink-soft); max-width:460px; line-height:1.5;}
+  .detail-role{font-size:11.5px; color:var(--ink-mute); max-width:460px; line-height:1.5; margin-top:5px; font-style:italic;}
+  .detail-link{display:inline-block; margin-top:6px; font-size:12px; color:var(--blue-600); font-weight:600; border-bottom:1px solid var(--blue-200);}
+
+  .node{cursor:pointer; transition:transform .3s cubic-bezier(.2,.8,.2,1);}
+  .node:hover{transform:scale(1.1);}
+  .node.active{transform:scale(1.25);}
+
+  /* experience */
+  .timeline{border-left:1.5px solid var(--line); padding-left:32px; margin-left:8px;}
+  .tl-item{position:relative; padding-bottom:40px;}
+  .tl-item:last-child{padding-bottom:0;}
+  .tl-dot{
+    position:absolute; left:-38px; top:2px; width:12px; height:12px; border-radius:50%;
+    background:var(--purple-600); border:3px solid var(--bg);
+  }
+  .tl-role{font-size:16px; font-weight:600; color:var(--ink);}
+  .tl-org{font-size:14px; color:var(--purple-600); margin-top:2px;}
+  .tl-date{font-size:12.5px; color:var(--ink-mute); font-family:var(--font-mono); margin-top:4px;}
+  .tl-desc{font-size:14px; color:var(--ink-soft); margin-top:10px; line-height:1.7; max-width:640px;}
+  .tl-desc ul{margin-left:18px; margin-top:6px;}
+  .tl-desc li{margin-bottom:4px;}
+
+  /* contact */
+  .contact-section{
+    background:linear-gradient(160deg, var(--purple-900) 0%, #322A6E 100%);
+    border-radius:28px; margin:0 32px 88px; padding:72px 48px; text-align:center;
+  }
+  .contact-section h2{color:#fff;}
+  .contact-section .section-sub{color:#C7C3ED; max-width:480px; margin-left:auto; margin-right:auto;}
+  .contact-links{display:flex; justify-content:center; gap:16px; margin-top:36px; flex-wrap:wrap;}
+  .contact-links a{
+    display:flex; align-items:center; gap:8px; padding:13px 22px; border-radius:999px;
+    border:1.5px solid rgba(255,255,255,0.22); color:#fff; font-size:14px; font-weight:500;
+    transition:background .15s, transform .15s, border-color .15s;
+  }
+  .contact-links a:hover{background:rgba(255,255,255,0.12); border-color:rgba(255,255,255,0.4); transform:translateY(-2px);}
+
+  footer{text-align:center; padding:32px; font-size:12.5px; color:var(--ink-mute);}
+
+  @media (max-width:720px){
+    .about-grid{grid-template-columns:1fr; gap:32px;}
+    nav{padding:16px 20px;}
+    .navlinks{display:none;}
+    section{padding:28px 20px;}
+    .contact-section{margin:0 16px 56px; padding:48px 24px;}
+    .hero{padding:40px 20px 56px;}
+    .hero-flex{flex-direction:column-reverse; align-items:flex-start; gap:24px;}
+    .hero-photo{width:130px; height:130px;}
+    .status-line{gap:12px 16px; margin-bottom:32px;}
+    .status-line span{font-size:11px;}
+    h1.name{margin-bottom:22px;}
+    .hero-desc{font-size:16px; margin-bottom:28px;}
+    .hero-actions{width:100%;}
+    .btn{flex:1; justify-content:center;}
+    #detail-scene{flex-direction:column; text-align:center; padding:24px 20px;}
+    .detail-desc{max-width:100%;}
+    .timeline{padding-left:24px; margin-left:4px;}
+    .tl-dot{left:-30px;}
+  }
+  @media (max-width:480px){
+    .status-line{flex-direction:column; gap:8px;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .reveal{opacity:1; transform:none; transition:none;}
+    *{animation:none !important; transition-duration:0.01ms !important;}
+  }
+</style>
+<style>
+  .media-shell{border-radius:24px; overflow:hidden; border:0.5px solid var(--line); background:#E4E8FA;}
+  .media-shell video, .media-shell img{width:100%; display:block;}
+  .media-caption{font-size:12.5px; color:var(--ink-mute); margin:10px 4px 0;}
+  .project-grid{display:grid; grid-template-columns:1.35fr 1fr; gap:48px; align-items:start; margin-top:36px;}
+  .project-grid .about-text p{margin-bottom:0;}
+  .gallery{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:36px;}
+  .gallery figure{margin:0;}
+  .gallery .media-shell video, .gallery .media-shell img{aspect-ratio:16/9; object-fit:cover;}
+  .project-actions{margin-top:22px; display:flex; gap:14px; flex-wrap:wrap;}
+  .divider{max-width:1080px; margin:24px auto; border:0; border-top:0.5px solid var(--line);}
+  @media (max-width:720px){ .project-grid{grid-template-columns:1fr; gap:28px;} .gallery{grid-template-columns:1fr;} }
+</style>
+<style>
+  @media (hover:none){ #cursor{display:none;} body.cursor-zone{cursor:auto;} }
+  #page-canvas{position:fixed; inset:0; width:100vw; height:100vh; z-index:0; pointer-events:none;}
+  .hero, section, .contact-section, footer, hr.divider{position:relative; z-index:1;}
+  .hero{background:transparent;}
+  header{z-index:100;}
+  .wrap, .hero-inner, nav{max-width:none; padding-left:clamp(20px,5vw,96px); padding-right:clamp(20px,5vw,96px);}
+  section{padding-left:0; padding-right:0;}
+  .hero{padding-left:0; padding-right:0;}
+  .section-head{max-width:none;}
+  .project-grid{grid-template-columns:1fr; margin-top:28px;}
+  .project-grid .about-text p{max-width:none; font-size:16px;}
+  .divider{max-width:none; margin:24px clamp(20px,5vw,96px);}
+  .contact-section{margin-left:clamp(16px,5vw,96px); margin-right:clamp(16px,5vw,96px);}
+  @media (max-width:720px){
+    .hero-inner, .wrap, nav{padding-left:20px; padding-right:20px;}
+    .project-grid .about-text p{font-size:15px;}
+    .gallery{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body class="cursor-zone">
+
+<canvas id="page-canvas"></canvas>
+<div id="cursor"><i>◆</i></div>
+
+<header>
+  <nav>
+    <a class="logo" href="index.html">Ishita Bhargava</a>
+    <div class="navlinks">
+      <a href="#btf" class="magnetic">Between Time's Fingers</a>
+      <a href="#rage-room" class="magnetic">Barbie Rage Room</a>
+      <a href="index.html" class="magnetic">Main site</a>
+    </div>
+  </nav>
+</header>
+
+<section class="hero cursor-zone" id="hero">
+  <div class="hero-inner">
+    <div class="eyebrow">Selected work · Tangible · VR · Interaction</div>
+    <h1 class="name">Creative Computing<br><span class="accent">Portfolio</span></h1>
+    <p class="hero-desc">Two projects about engaging the senses beyond the screen, and helping people express what words alone cannot.</p>
+    <div class="hero-actions">
+      <a href="#btf" class="btn btn-primary magnetic">See the projects</a>
+      <a href="index.html" class="btn btn-ghost magnetic">Back to main site</a>
+    </div>
+  </div>
+</section>
+
+<section id="btf">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="section-eyebrow">01 · Tangible HCI · Interactive installation</div>
+      <h2>物の哀れ: Between Time's Fingers</h2>
+      <p class="section-sub">A multisensory installation about shared anticipatory grief</p>
+    </div>
+    <div class="reveal">
+      <div class="media-shell"><video src="work-sample-media/btf-memory.mp4" poster="work-sample-media/btf-pickup.jpg" autoplay muted loop playsinline controls preload="metadata"></video></div>
+      <p class="media-caption">Picking up an object releases its memory, projected through fog before it slowly dissolves.</p>
+    </div>
+    <div class="project-grid reveal">
+      <div class="about-text">
+        <p>Twelve people shared memories of someone they were afraid of losing, and we gave each memory a body, a small black 3D-printed object you could hold. A mug. A pair of glasses. An open book. When you picked one up, the story rose out of the fog in front of you, with sound and warmth and a faint vibration in your hand, and then it drifted away. Visitors could write their own memories on a shared wall and watch those fade too. I worked on the interaction design and programming, the part nobody sees that decides when a touch becomes a story, and it taught me that the technical choices were creative ones. How fast the text appears, how long it stays, what you feel in your palm. Get those wrong and grief feels like a demo. Get them right and, as our user research showed, touch and feedback help people put hard feelings into words.</p>
+        <div class="project-actions">
+          <a href="https://drive.google.com/file/d/1IDijTb2HewgurGe8B6bYHDTEXR5FAdgP/view?usp=sharing" class="btn btn-primary magnetic" target="_blank" rel="noopener">View full project ↗</a>
+        </div>
+      </div>
+    </div>
+    <div class="gallery reveal">
+      <figure><div class="media-shell"><video src="work-sample-media/btf-wall.mp4" poster="work-sample-media/btf-wall-poster.jpg" autoplay muted loop playsinline preload="metadata"></video></div><figcaption class="media-caption">Writing a memory onto the shared wall</figcaption></figure>
+      <figure><div class="media-shell"><img src="work-sample-media/btf-memory-text.jpg" alt="A projected memory dissolving into particles"></div><figcaption class="media-caption">A projected memory dissolving</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<section id="rage-room">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="section-eyebrow">02 · VR · Interaction design</div>
+      <h2>Barbie Rage Room</h2>
+      <p class="section-sub">A calmer alternative to the conventional rage room</p>
+    </div>
+    <div class="reveal">
+      <div class="media-shell"><video src="work-sample-media/rage-room.mp4" poster="work-sample-media/rage-room-poster.jpg" autoplay muted loop playsinline controls preload="metadata"></video></div>
+    </div>
+    <div class="project-grid reveal">
+      <div class="about-text">
+        <p>Rage rooms are loud. You pay to smash plates and leave a little more wired than you came in. I wanted to try the opposite, so I built one inside Barbie's Dreamhouse. You still get a bat and a kitchen full of bottles, but when you hit something it doesn't shatter. It goes soft and pink and fades away. Building it in Unity3D meant every bit of that mood had to be written as code, from how quickly an object dissolves to how the room glows, and I liked that the feeling of the space lived in the scripts as much as the visuals. It is a silly project on the surface, but it made me take seriously how much our senses decide what we feel, and it pushed me toward the question I work on now, how technology can notice what people don't say and respond without taking over.</p>
+        <div class="project-actions">
+          <a href="https://drive.google.com/drive/folders/1uL_RCcnw_80YDHBaZzjsUeHaY7499InJ?usp=sharing" class="btn btn-primary magnetic" target="_blank" rel="noopener">View project files ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="contact-section reveal" id="contact" style="margin-top:56px">
+  <div class="section-eyebrow" style="color:var(--purple-200)">More</div>
+  <h2>See the rest of my work</h2>
+  <p class="section-sub">Research, AI systems and design projects live on my main site.</p>
+  <div class="contact-links">
+    <a href="index.html">Main site</a>
+    <a href="Ishita_Bhargava.pdf" download>Download CV</a>
+    <a href="mailto:ib115@wellesley.edu">Email</a>
+  </div>
+</div>
+
+<footer>Designed and built by Ishita Bhargava</footer>
+
+<script>
+// custom cursor
+const cursor = document.getElementById('cursor');
+const heroZone = document.getElementById('hero');
+document.addEventListener('mousemove', (e)=>{
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top = e.clientY + 'px';
+  cursor.style.opacity = '1';
+});
+document.addEventListener('mouseleave', ()=>{ cursor.style.opacity='0'; });
+
+// magnetic buttons
+document.querySelectorAll('.magnetic').forEach(el=>{
+  el.addEventListener('mousemove', (e)=>{
+    const r = el.getBoundingClientRect();
+    const x = e.clientX - r.left - r.width/2;
+    const y = e.clientY - r.top - r.height/2;
+    el.style.transform = `translate(${x*0.25}px, ${y*0.25}px)`;
+  });
+  el.addEventListener('mouseleave', ()=>{ el.style.transform = 'translate(0,0)'; });
+});
+
+// scroll reveal
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); } });
+}, {threshold:0.15});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+// particle network across the whole page
+const canvas = document.getElementById('page-canvas');
+const ctx = canvas.getContext('2d');
+let pts=[];
+function makePts(){
+  const N=Math.round(Math.min(140, Math.max(35, window.innerWidth*window.innerHeight/16000)));
+  pts=Array.from({length:N},()=>({x:Math.random()*canvas.width,y:Math.random()*canvas.height,vx:(Math.random()-0.5)*0.25,vy:(Math.random()-0.5)*0.25}));
+}
+function resizeCanvas(){ canvas.width=window.innerWidth; canvas.height=window.innerHeight; makePts(); }
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+let mouse={x:-999,y:-999};
+window.addEventListener('mousemove',(e)=>{ mouse.x=e.clientX; mouse.y=e.clientY; });
+document.addEventListener('mouseleave',()=>{ mouse.x=-999; mouse.y=-999; });
+function animateParticles(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  pts.forEach(p=>{
+    p.x+=p.vx; p.y+=p.vy;
+    if(p.x<0||p.x>canvas.width) p.vx*=-1;
+    if(p.y<0||p.y>canvas.height) p.vy*=-1;
+    const dx=mouse.x-p.x, dy=mouse.y-p.y, d=Math.sqrt(dx*dx+dy*dy);
+    if(d<80){ p.x-=dx*0.015; p.y-=dy*0.015; }
+  });
+  for(let i=0;i<pts.length;i++){ for(let j=i+1;j<pts.length;j++){
+    const dx=pts[i].x-pts[j].x, dy=pts[i].y-pts[j].y, d=Math.sqrt(dx*dx+dy*dy);
+    if(d<90){ ctx.strokeStyle='rgba(83,74,183,'+(0.12*(1-d/90))+')'; ctx.beginPath(); ctx.moveTo(pts[i].x,pts[i].y); ctx.lineTo(pts[j].x,pts[j].y); ctx.stroke(); }
+  }}
+  pts.forEach(p=>{ ctx.fillStyle='#AFA9EC'; ctx.beginPath(); ctx.arc(p.x,p.y,1.8,0,Math.PI*2); ctx.fill(); });
+  requestAnimationFrame(animateParticles);
+}
+animateParticles();
+</script>
+</body>
+</html>
